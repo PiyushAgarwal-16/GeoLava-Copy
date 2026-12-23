@@ -33,45 +33,44 @@
 
       <div class="header-meta">
         <span>LAT 37.788°N • LON 122.401°W</span>
-        <button id="editToggleBtn" class="edit-btn" title="Toggle Interactive Building Editor (Key: 'E')">
-          ✏️ Edit Mode
+        <button id="editToggleBtn" class="edit-btn" title="Toggle editor (E)" aria-pressed="false" aria-controls="editorBar">
+          <span id="editToggleLabel">Edit boundaries</span><kbd>E</kbd>
         </button>
       </div>
     </header>
 
     <!-- Interactive Visual Editor Toolbar -->
-    <section id="editorBar" class="editor-bar" aria-label="Building Point Editor Toolbar">
-      <div class="editor-left">
-        <span class="edit-badge">EDITOR</span>
-        <select id="editBuildingSelect" class="edit-select" title="Choose building to calibrate">
-          <option value="bldg-terrace">1. The Terrace Landmark (6 pts)</option>
-          <option value="bldg-left-tower">2. Montgomery Tower (4 pts)</option>
-          <option value="bldg-dark-midrise">3. Slate & Iron Lofts (6 pts)</option>
-          <option value="bldg-civic-pavilion">4. Yerba Pavilion (7 pts)</option>
-        </select>
-        
-        <button id="newBuildingBtn" class="edit-action-btn primary" title="Create and plot a brand-new building on this image">+ New Building</button>
-
-        <div class="mode-btn-group">
-          <button id="modeDragBtn" class="mode-tab-btn active" title="Click & drag vertex handles">✋ Drag Handles</button>
-          <button id="modeReplotBtn" class="mode-tab-btn" title="Plot any number of points on this building">🎯 Plot Points</button>
+    <section id="editorBar" class="editor-bar" aria-label="Boundary editor">
+      <div class="editor-main-row">
+        <div class="editor-left">
+          <label class="structure-picker" for="editBuildingSelect">
+            <span class="control-label">STRUCTURE</span>
+            <select id="editBuildingSelect" class="edit-select"></select>
+          </label>
+          <button id="newBuildingBtn" class="edit-action-btn" title="Map a new building"><span aria-hidden="true">＋</span> New</button>
+        </div>
+        <div class="mode-btn-group" role="group" aria-label="Editing tool">
+          <button id="modeDragBtn" class="mode-tab-btn active" aria-pressed="true" title="Move existing vertices"><span aria-hidden="true">↖</span> Adjust</button>
+          <button id="modeReplotBtn" class="mode-tab-btn" aria-pressed="false" title="Draw a replacement boundary"><span aria-hidden="true">◇</span> Draw boundary</button>
+        </div>
+        <div class="editor-right">
+          <div class="history-controls" role="group" aria-label="Edit history">
+            <button id="undoEditBtn" class="icon-btn" title="Undo (⌘/Ctrl Z)" aria-label="Undo edit" disabled>↶</button>
+            <button id="redoEditBtn" class="icon-btn" title="Redo (⌘/Ctrl Shift Z)" aria-label="Redo edit" disabled>↷</button>
+          </div>
+          <button id="deleteBuildingBtn" class="edit-action-btn danger" hidden title="Delete this custom building">Delete</button>
+          <button id="resetDefaultsBtn" class="edit-action-btn subtle" title="Restore all original boundaries">Reset all</button>
+          <button id="exportCodeBtn" class="edit-action-btn primary" title="Copy selected boundary for data.js">Copy coordinates <span aria-hidden="true">↗</span></button>
         </div>
       </div>
-
-      <div class="editor-center">
-        <span id="editStatusReadout" class="edit-status">Drag handles to adjust alignment live</span>
-        <div id="plotActionCluster" class="plot-action-cluster" style="display: none;">
-          <button id="finishPlotBtn" class="plot-pill-btn finish" title="Complete polygon (Clicking 1st point or double-clicking also finishes)">✓ Complete Polygon</button>
-          <button id="undoPlotBtn" class="plot-pill-btn undo" title="Undo last point (Backspace)">↩ Undo</button>
-          <button id="cancelPlotBtn" class="plot-pill-btn cancel" title="Cancel plotting (Esc)">✕ Cancel</button>
+      <div class="editor-detail-row">
+        <div class="editor-instruction"><span class="status-dot" aria-hidden="true"></span><span id="editStatusReadout" class="edit-status">Drag a vertex to refine the boundary. Click a structure to select it.</span></div>
+        <div id="plotActionCluster" class="plot-action-cluster" hidden>
+          <button id="undoPlotBtn" class="plot-pill-btn" title="Remove last vertex (Backspace)">↶ Last point</button>
+          <button id="cancelPlotBtn" class="plot-pill-btn" title="Cancel drawing (Esc)">Cancel <kbd>esc</kbd></button>
+          <button id="finishPlotBtn" class="plot-pill-btn finish" title="Close boundary (Enter)" disabled>Finish <kbd>↵</kbd></button>
         </div>
-      </div>
-
-      <div class="editor-right">
-        <button id="deleteBuildingBtn" class="edit-action-btn danger" style="display: none;" title="Delete this custom building">🗑️ Delete</button>
-        <button id="exportCodeBtn" class="edit-action-btn" title="Copy updated JavaScript code for data.js">📋 Copy Code</button>
-        <button id="resetDefaultsBtn" class="edit-action-btn danger" title="Revert to original default coordinates">↺ Reset</button>
-        <span class="edit-hint">Key: <b>E</b></span>
+        <span id="saveStatus" class="save-status" role="status">Saved on this device</span>
       </div>
     </section>
 
@@ -81,10 +80,21 @@
       <img id="baseImage" class="layer-base-image" src="Buildings.webp" alt="San Francisco SOMA Aerial View" />
 
       <!-- Layer 2: Clipped spotlight image (hovered / edited building cutout) -->
-      <img id="spotlightImage" class="layer-spotlight-image" src="Buildings.webp" alt="Illuminated Building Focus" />
+      <img id="spotlightImage" class="layer-spotlight-image" src="Buildings.webp" alt="" aria-hidden="true" />
 
       <!-- Layer 3: SVG Vector layer for wireframes, hit zones, and interactive drag handles -->
-      <svg id="svgOverlay" class="layer-vector-overlay" viewBox="0 0 2210 1473" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <svg id="svgOverlay" class="layer-vector-overlay" viewBox="0 0 2210 1473" preserveAspectRatio="none" aria-label="Building boundaries"></svg>
+
+      <div class="canvas-editor-label" aria-hidden="true">
+        <span class="control-label">BOUNDARY EDITOR</span>
+        <span id="selectedBuildingName">The Terrace Landmark</span>
+        <span id="vertexCount" class="vertex-count">8 vertices</span>
+      </div>
+      <label class="focus-control" for="focusRange">
+        <span>Focus</span>
+        <input id="focusRange" type="range" min="0" max="70" value="28" aria-label="Dim surroundings" />
+        <output id="focusValue" for="focusRange">28%</output>
+      </label>
 
       <!-- Layer 4: Minimalist Telemetry Card -->
       <article id="hudCard" class="hud-card state-standby" aria-live="polite">
@@ -132,8 +142,32 @@
       </article>
 
       <!-- Floating Toast Notification -->
-      <div id="copyToast" class="copy-toast" aria-hidden="true">Copied to clipboard</div>
+      <div id="copyToast" class="copy-toast" role="status" aria-live="polite"></div>
     </section>
+
+    <div class="editor-bottom-bar">
+      <div id="pointInspector" class="point-inspector">
+        <span id="selectedPointLabel">No vertex selected</span>
+        <label>X <input id="pointX" type="number" min="0" max="2210" step="1" aria-label="Vertex X coordinate" disabled></label>
+        <label>Y <input id="pointY" type="number" min="0" max="1473" step="1" aria-label="Vertex Y coordinate" disabled></label>
+      </div>
+      <span class="keyboard-hint"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> Nudge <span>·</span> <kbd>shift</kbd> 10 px</span>
+      <span id="cursorReadout" class="cursor-readout">X — &nbsp; Y —</span>
+    </div>
+
+    <dialog id="newBuildingDialog" class="editor-dialog" aria-labelledby="newBuildingTitle">
+      <form id="newBuildingForm">
+        <span class="control-label">NEW STRUCTURE</span>
+        <h2 id="newBuildingTitle">Map a new building</h2>
+        <p>Give it a name, then trace its outline on the image.</p>
+        <label for="buildingNameInput">Building name</label>
+        <input id="buildingNameInput" name="buildingName" maxlength="80" required autocomplete="off" placeholder="e.g. Folsom Corner" />
+        <div class="dialog-actions">
+          <button id="cancelNewBuildingBtn" type="button" class="edit-action-btn">Cancel</button>
+          <button type="submit" class="edit-action-btn primary">Start drawing <span aria-hidden="true">↗</span></button>
+        </div>
+      </form>
+    </dialog>
 
     <!-- Canvas Footer -->
     <footer class="canvas-footer">
